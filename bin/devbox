@@ -27,19 +27,13 @@ cmd_doctor() {
   log "manual steps (one-time, never committed)"
   chk "git user.name set"           git config --global user.name
   chk "git user.email set"          git config --global user.email
-  chk "gh logged in   → gh auth login && gh auth setup-git" gh auth status
+  chk "gh logged in" gh auth status
   if [ $vm = 1 ]; then
-    chk "tailscale up   → sudo tailscale up --hostname <name>" sh -c 'tailscale status >/dev/null'
+    chk "tailscale up" sh -c 'tailscale status >/dev/null'
     # shellcheck disable=SC2016
     chk "linger on"                 sh -c '[ "$(loginctl show-user "$USER" -p Linger --value)" = yes ]'
   fi
-  echo "   agents: run claude / codex / opencode / agy once to log in"
-  [ $vm = 1 ] && cat <<'EOF'
-   orca:   orca-ide account add --agent claude
-           orca-ide serve --pairing-address $(tailscale ip -4) --port 6768                  # pair desktop, Ctrl-C
-           orca-ide serve --pairing-address $(tailscale ip -4) --mobile-pairing --port 6768 # pair phone, Ctrl-C
-           orca-ide serve service install --port 6768
-EOF
+  echo "   logins / tailscale / orca pairing: devbox setup   (re-ask everything: devbox setup --force)"
   if [ "$MISSING" -eq 0 ]; then ok "all checks passed"; else warn "$MISSING item(s) need attention"; fi
 }
 
@@ -47,5 +41,7 @@ case "${1:-}" in
   update)  shift; cmd_update "$@" ;;
   doctor)  cmd_doctor ;;
   install) shift; exec "$DEVBOX_DIR/install.sh" "$@" ;;
-  *) echo "usage: devbox {update|doctor|install} [install args]"; exit 1 ;;
+  setup)   shift; [ "${1:-}" = "--force" ] && export DEVBOX_FORCE_SETUP=1
+           exec bash "$DEVBOX_DIR/steps/90-setup.sh" ;;
+  *) echo "usage: devbox {update|doctor|setup [--force]|install [args]}"; exit 1 ;;
 esac

@@ -5,21 +5,19 @@ Separate from my workstation dotfiles. Ubuntu, bash. Safe to re-run.
 
 ## New machine
 
-Repo is private, so log in to GitHub first:
-
 ```bash
-sudo apt update && sudo apt install -y git gh
-gh auth login                    # GitHub.com → HTTPS → Yes → browser (or github.com/login/device)
-gh repo clone <you>/devbox ~/devbox
-~/devbox/install.sh
+curl -fsSL https://raw.githubusercontent.com/maxxkph/devbox/main/bootstrap.sh | sh -s --
 ```
 
-Then follow what `devbox doctor` prints (logins, tailscale, Orca pairing).
+That's it. It installs git, clones this repo to `~/devbox`, runs `install.sh`, then asks you through the one-time setup:
+GitHub login → git name/email (prefilled from GitHub) → Tailscale login (+ optional Tailscale SSH) → agent logins → Orca account + desktop/phone pairing → Orca background service.
+
+Pass install args after `--`: `... | sh -s -- --skip orca`. Non-interactive (CI/cloud-init): `DEVBOX_NONINTERACTIVE=1`.
 
 ### OrbStack (Mac)
 ```bash
-orb create --isolated ubuntu orca     # or GUI: Isolate on, SSH agent off, Network isolation off
-orb -m orca                           # then the 4 lines above
+orb create --isolated ubuntu orca     # GUI: Isolate on, SSH agent off, Network isolation off
+orb -m orca                           # then the curl line above
 ```
 
 ## Profiles
@@ -43,6 +41,7 @@ Auto-detected. Force with `./install.sh --profile container`.
 | `orca` | latest orca-ide .deb for this arch (vm; pin with `ORCA_VERSION=`) |
 | `services` | `loginctl enable-linger` so user services run without login (vm) |
 | `dotfiles` | links below |
+| `setup` | interactive logins + pairing (skipped without a terminal; re-run `devbox setup`) |
 
 Run a subset: `./install.sh --only apt,dotfiles` · skip: `--skip orca` · list: `--list`
 
@@ -62,13 +61,14 @@ Existing files are moved to `*.bak.<timestamp>`, never deleted.
 ## Daily
 
 ```bash
-devbox doctor     # what's installed / what still needs manual login
-devbox update     # git pull + re-run install
+devbox doctor          # what's installed / logged in
+devbox setup           # finish/redo logins + pairing (--force re-asks everything)
+devbox update          # git pull + re-run install
 ```
 
 ## Rules
 
-- Never commit secrets or logins (`~/.gitconfig`, `~/.claude.json`, tokens). Logins are manual, listed by `devbox doctor`.
+- Public repo: never commit secrets or logins (`~/.gitconfig`, `~/.claude.json`, tokens). Logins happen in `devbox setup`, stored only on the machine.
 - Agent-friendly shell: no aliases that shadow standard commands, stock tmux keys.
 - Projects pin their own runtimes (`mise.toml`); global config stays minimal.
 - Agent instructions/skills/settings: separate step, not yet added.

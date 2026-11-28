@@ -24,9 +24,11 @@ cmd_doctor() {
   for t in git gh jq rg fd fzf mise node codex claude opencode agy; do chk "$t" have "$t"; done
   [ $vm = 1 ] && { chk tailscale have tailscale; chk orca-ide have orca-ide; }
 
-  log "manual steps (one-time, never committed)"
-  chk "git user.name set"           git config --global user.name
-  chk "git user.email set"          git config --global user.email
+  log "logins (one-time, never committed)"
+  # shellcheck disable=SC2016
+  chk "git user.name set"           sh -c '[ -n "$(git config --global user.name)" ]'
+  # shellcheck disable=SC2016
+  chk "git user.email set"          sh -c '[ -n "$(git config --global user.email)" ]'
   chk "gh logged in" gh auth status
   if [ $vm = 1 ]; then
     chk "tailscale up" sh -c 'tailscale status >/dev/null'

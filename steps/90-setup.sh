@@ -49,14 +49,17 @@ if gh auth status >/dev/null 2>&1; then
 fi
 
 # 2. git identity --------------------------------------------------------------
-if ! git config --global user.name >/dev/null || ! git config --global user.email >/dev/null; then
+if [ -z "$(git config --global user.name)" ] || [ -z "$(git config --global user.email)" ]; then
   gh_name="$(gh api user --jq '.name // .login' 2>/dev/null || true)"
   gh_mail="$(gh api user --jq '.email // empty' 2>/dev/null || true)"
   if [ -z "$gh_mail" ]; then
     gh_mail="$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"' 2>/dev/null || true)"
   fi
-  git config --global user.name  "$(ask 'git user.name'  "$gh_name")"
-  git config --global user.email "$(ask 'git user.email' "$gh_mail")"
+  [ -n "$gh_name" ] || gh_name="$USER"
+  name="$(ask 'git user.name' "$gh_name")";  [ -n "$name" ] || name="$gh_name"
+  mail="$(ask 'git user.email' "$gh_mail")"; [ -n "$mail" ] || mail="$gh_mail"
+  git config --global user.name  "$name"
+  git config --global user.email "$mail"
 fi
 ok "git: $(git config --global user.name) <$(git config --global user.email)>"
 

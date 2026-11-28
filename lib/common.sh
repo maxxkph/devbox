@@ -54,7 +54,14 @@ ensure_block() {
   rm -f "$tmp"
 }
 
-is_vm() { [ "${DEVBOX_PROFILE:-}" = "vm" ]; }
+# vm = systemd running. DEVBOX_PROFILE (set by install.sh) wins; else auto-detect
+# so `devbox setup` run on its own still sees tailscale/orca.
+is_vm() {
+  case "${DEVBOX_PROFILE:-}" in
+    vm) return 0 ;; container) return 1 ;;
+    *) [ -d /run/systemd/system ] ;;
+  esac
+}
 
 # Make freshly installed user tools visible to later steps.
 export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"

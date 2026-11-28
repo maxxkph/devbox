@@ -94,9 +94,6 @@ agent_login agy      agy
 # 5. orca (vm) ----------------------------------------------------------------
 if is_vm && have orca-ide && tailscale status >/dev/null 2>&1; then
   ip="$(tailscale ip -4 | head -1)"
-  if ! is_done orca-account && have claude && confirm "register claude account with orca"; then
-    run_tty orca-ide account add --agent claude && done_mark orca-account
-  fi
   if ! is_done orca-pair-desktop && confirm "pair a desktop Orca app now"; then
     log "Orca → Settings → Remote Orca Servers → Add Server → paste URL. Press Ctrl-C here once Connected."
     run_tty orca-ide serve --pairing-address "$ip" --port 6768 || true
@@ -109,6 +106,12 @@ if is_vm && have orca-ide && tailscale status >/dev/null 2>&1; then
   fi
   if ! is_done orca-service && confirm "run Orca as a background service (port 6768)"; then
     run_tty orca-ide serve service install --port 6768 && done_mark orca-service
+  fi
+  # account add talks to a running Orca, so it comes after the service is up.
+  if ! is_done orca-account && have claude && confirm "register claude account with orca"; then
+    for _ in 1 2 3 4 5; do orca-ide status --json >/dev/null 2>&1 && break; sleep 2; done
+    if run_tty orca-ide account add --agent claude; then done_mark orca-account
+    else warn "orca not running? start it (devbox setup → service) then: orca-ide account add --agent claude"; fi
   fi
 elif is_vm && have orca-ide; then
   warn "orca: tailscale not logged in, pairing skipped"

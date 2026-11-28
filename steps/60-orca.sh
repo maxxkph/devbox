@@ -22,6 +22,7 @@ arch="$(dpkg --print-architecture)"
 deb="orca-ide_${ver}_${arch}.deb"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+chmod 755 "$tmp"   # let apt's _apt user read the .deb (silences sandbox note)
 url="https://github.com/stablyai/orca/releases/download/v${ver}/${deb}"
 log "downloading $deb (large; progress below)"
 curl -fL --retry 3 --progress-bar -o "$tmp/$deb" "$url" </dev/null

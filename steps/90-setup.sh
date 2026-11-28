@@ -37,11 +37,16 @@ run_tty() {
 
 # 1. GitHub ------------------------------------------------------------------
 if ! gh auth status >/dev/null 2>&1; then
-  log "GitHub login (open the URL, enter the code)"
-  run_tty gh auth login --hostname github.com --git-protocol https --web
+  log "GitHub login: copy the one-time code, open https://github.com/login/device on any device"
+  # Prompts off: gh's interactive questions choke on some terminals' escape replies.
+  # Device flow still works; git auth is configured below via setup-git.
+  run_tty env GH_PROMPT_DISABLED=1 gh auth login --hostname github.com --git-protocol https --web \
+    || warn "gh login failed; retry later with: devbox setup"
 fi
-gh auth setup-git
-ok "gh: $(gh api user --jq .login 2>/dev/null || echo '?')"
+if gh auth status >/dev/null 2>&1; then
+  gh auth setup-git
+  ok "gh: $(gh api user --jq .login 2>/dev/null || echo '?')"
+fi
 
 # 2. git identity --------------------------------------------------------------
 if ! git config --global user.name >/dev/null || ! git config --global user.email >/dev/null; then

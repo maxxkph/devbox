@@ -33,7 +33,7 @@ Auto-detected. Force with `./install.sh --profile container`.
 
 | Step | What |
 |---|---|
-| `apt` | git, curl, build-essential, jq, ripgrep, fd, fzf, tree, tmux, htop, python3 |
+| `apt` | git, curl, build-essential, jq, ripgrep, fd, fzf, tree, htop, python3 |
 | `tailscale` | tailscale + tailscaled service (vm) |
 | `gh` | GitHub CLI (official apt repo) |
 | `mise` | mise → node LTS, codex (`home/.config/mise/config.toml`) |
@@ -50,7 +50,6 @@ Run a subset: `./install.sh --only apt,dotfiles` · skip: `--skip orca` · list:
 | Repo | → Home | Notes |
 |---|---|---|
 | `home/.bashrc.d/devbox.sh` | `~/.bashrc.d/devbox.sh` | `~/.bashrc` gets a loader block, not replaced |
-| `home/.tmux.conf` | `~/.tmux.conf` | stock keys |
 | `home/.config/git/devbox.gitconfig` | `~/.config/git/devbox.gitconfig` | added via `include.path`; `~/.gitconfig` stays local |
 | `home/.config/mise/config.toml` | `~/.config/mise/config.toml` | global tools |
 | `bin/devbox` | `~/.local/bin/devbox` | helper |
@@ -69,6 +68,6 @@ devbox update          # git pull + re-run install
 ## Rules
 
 - Public repo: never commit secrets or logins (`~/.gitconfig`, `~/.claude.json`, tokens). Logins happen in `devbox setup`, stored only on the machine.
-- Agent-friendly shell: no aliases that shadow standard commands, stock tmux keys.
+- Agent-friendly shell: no aliases that shadow standard commands. No tmux: Orca keeps terminal sessions; use your Mac terminal to attach.
 - Projects pin their own runtimes (`mise.toml`); global config stays minimal.
 - Agent instructions/skills/settings: separate step, not yet added.

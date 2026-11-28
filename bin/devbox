@@ -21,7 +21,7 @@ cmd_doctor() {
   MISSING=0
   local vm=0; [ -d /run/systemd/system ] && vm=1
   log "tools"
-  for t in git gh jq rg fd fzf tmux mise node codex claude opencode agy; do chk "$t" have "$t"; done
+  for t in git gh jq rg fd fzf mise node codex claude opencode agy; do chk "$t" have "$t"; done
   [ $vm = 1 ] && { chk tailscale have tailscale; chk orca-ide have orca-ide; }
 
   log "manual steps (one-time, never committed)"

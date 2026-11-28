@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: link shell/git/tmux config into ~ (never overwrites ~/.bashrc or ~/.gitconfig)
+# desc: link shell/git config into ~ (never overwrites ~/.bashrc or ~/.gitconfig)
 set -euo pipefail
 . "$DEVBOX_DIR/lib/common.sh"
 
@@ -16,9 +16,6 @@ EOF
 ensure_block "$HOME/.profile" <<'EOF'
 export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 EOF
-
-# tmux
-link "$H/.tmux.conf" "$HOME/.tmux.conf"
 
 # git: shared defaults via include; ~/.gitconfig stays local (identity, gh creds)
 link "$H/.config/git/devbox.gitconfig" "$HOME/.config/git/devbox.gitconfig"

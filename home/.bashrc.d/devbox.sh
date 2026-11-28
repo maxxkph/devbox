@@ -10,7 +10,7 @@ if command -v mise >/dev/null 2>&1; then
   eval "$(mise activate bash)"
 fi
 
-# history: big, shared across tmux panes
+# history: big, shared across terminals
 HISTSIZE=100000
 HISTFILESIZE=200000
 HISTCONTROL=ignoreboth:erasedups
@@ -25,4 +25,3 @@ PROMPT_COMMAND="history -a${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
 alias ll='ls -alF'
 alias gs='git status -sb'
 alias gl='git log --oneline --graph --decorate -20'
-alias tm='tmux new-session -A -s main'   # attach or create "main"

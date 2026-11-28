@@ -1,0 +1,29 @@
+# devbox git defaults — included from ~/.gitconfig.
+# Identity + gh credential helper stay in ~/.gitconfig (local, not in repo).
+[init]
+	defaultBranch = main
+[pull]
+	ff = only
+[push]
+	autoSetupRemote = true
+	default = current
+[fetch]
+	prune = true
+[rebase]
+	autoStash = true
+	updateRefs = true
+[merge]
+	conflictStyle = zdiff3
+[diff]
+	algorithm = histogram
+	colorMoved = default
+[rerere]
+	enabled = true
+[branch]
+	sort = -committerdate
+[alias]
+	st = status -sb
+	co = checkout
+	sw = switch
+	lg = log --oneline --graph --decorate
+	wt = worktree

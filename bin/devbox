@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# devbox helper: update | doctor | install [args]
+set -euo pipefail
+
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+DEVBOX_DIR="$(cd "$(dirname "$SELF")/.." && pwd)"
+export DEVBOX_DIR
+. "$DEVBOX_DIR/lib/common.sh"
+
+cmd_update() {
+  git -C "$DEVBOX_DIR" pull --ff-only
+  "$DEVBOX_DIR/install.sh" "$@"
+}
+
+chk() { # chk "label" cmd... ; prints ✓/✗, never fails
+  local label="$1"; shift
+  if "$@" >/dev/null 2>&1; then ok "$label"; else printf '\033[1;31m ✗\033[0m %s\n' "$label"; MISSING=$((MISSING+1)); fi
+}
+
+cmd_doctor() {
+  MISSING=0
+  local vm=0; [ -d /run/systemd/system ] && vm=1
+  log "tools"
+  for t in git gh jq rg fd fzf tmux mise node codex claude opencode agy; do chk "$t" have "$t"; done
+  [ $vm = 1 ] && { chk tailscale have tailscale; chk orca-ide have orca-ide; }
+
+  log "manual steps (one-time, never committed)"
+  chk "git user.name set"           git config --global user.name
+  chk "git user.email set"          git config --global user.email
+  chk "gh logged in   → gh auth login && gh auth setup-git" gh auth status
+  if [ $vm = 1 ]; then
+    chk "tailscale up   → sudo tailscale up --hostname <name>" sh -c 'tailscale status >/dev/null'
+    # shellcheck disable=SC2016
+    chk "linger on"                 sh -c '[ "$(loginctl show-user "$USER" -p Linger --value)" = yes ]'
+  fi
+  echo "   agents: run claude / codex / opencode / agy once to log in"
+  [ $vm = 1 ] && cat <<'EOF'
+   orca:   orca-ide account add --agent claude
+           orca-ide serve --pairing-address $(tailscale ip -4) --port 6768                  # pair desktop, Ctrl-C
+           orca-ide serve --pairing-address $(tailscale ip -4) --mobile-pairing --port 6768 # pair phone, Ctrl-C
+           orca-ide serve service install --port 6768
+EOF
+  if [ "$MISSING" -eq 0 ]; then ok "all checks passed"; else warn "$MISSING item(s) need attention"; fi
+}
+
+case "${1:-}" in
+  update)  shift; cmd_update "$@" ;;
+  doctor)  cmd_doctor ;;
+  install) shift; exec "$DEVBOX_DIR/install.sh" "$@" ;;
+  *) echo "usage: devbox {update|doctor|install} [install args]"; exit 1 ;;
+esac

@@ -1,0 +1,5 @@
+# devbox global tools — managed in the devbox repo.
+# Projects pin their own versions in their own mise.toml / .nvmrc.
+[tools]
+node = "lts"
+"npm:@openai/codex" = "latest"

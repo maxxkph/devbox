@@ -14,7 +14,11 @@ for a in $AGENTS; do
       ;;
     opencode)
       have opencode || curl -fsSL https://opencode.ai/install \
-        | XDG_BIN_DIR="$HOME/.local/bin" bash -s -- --no-modify-path
+        | OPENCODE_INSTALL_DIR="$HOME/.local/bin" bash -s -- --no-modify-path
+      # older runs / installer fallback put it in ~/.opencode/bin
+      if ! have opencode && [ -x "$HOME/.opencode/bin/opencode" ]; then
+        ln -sf "$HOME/.opencode/bin/opencode" "$HOME/.local/bin/opencode"
+      fi
       ;;
     agy)
       have agy || curl -fsSL https://antigravity.google/cli/install.sh | bash

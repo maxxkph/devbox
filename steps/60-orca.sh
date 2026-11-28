@@ -22,6 +22,8 @@ arch="$(dpkg --print-architecture)"
 deb="orca-ide_${ver}_${arch}.deb"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-curl -fsSL -o "$tmp/$deb" "https://github.com/stablyai/orca/releases/download/v${ver}/${deb}"
+url="https://github.com/stablyai/orca/releases/download/v${ver}/${deb}"
+log "downloading $deb (large; progress below)"
+curl -fL --retry 3 --progress-bar -o "$tmp/$deb" "$url" </dev/null
 $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y "$tmp/$deb"
 ok "orca-ide $ver"
